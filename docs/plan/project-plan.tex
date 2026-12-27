@@ -116,7 +116,7 @@
 \setcounter{page}{2}
 
 % ---------------------------------------------------------------- contents, summary
-{\hypersetup{linkcolor=black}\setcounter{tocdepth}{1}\tableofcontents}
+{\hypersetup{linkcolor=black}\setcounter{tocdepth}{1}\renewcommand{\addvspace}[1]{}\setlength{\parskip}{0pt}\tableofcontents}
 
 \section{Summary}
 
@@ -137,6 +137,10 @@ counts, the part of the loss caused by contagion and the contribution of each
 bank, all with standard errors; measured variance reduction factors; and a
 report and slides that answer the research questions, including negative
 answers.
+
+\par\medskip
+\noindent\colorbox{softbg}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+\hd{Author background.} This project builds on my mathematical training in the preparatory classes for engineering schools (Classes Préparatoires, Maths \& Physics), where I studied probability theory in depth, including Markov chains and Monte Carlo methods, with a focus on the mathematics that makes them work: convergence, the law of large numbers, the central limit theorem and error estimation.}}
 
 \section{Research questions}
 

@@ -97,6 +97,8 @@ results/           generated output, not committed
 
 ## Background
 
+This project builds on my mathematical training in the preparatory classes for engineering schools (Classes Préparatoires, Maths & Physics), where I studied probability theory in depth, including Markov chains and Monte Carlo methods, with a focus on the mathematics that makes them work: convergence, the law of large numbers, the central limit theorem and error estimation.
+
 A personal project on computational finance, Monte Carlo methods and financial networks. The clearing model is that of Eisenberg and Noe (2001); all references are in [MODEL.md](docs/MODEL.md#references).
 
 ## License
