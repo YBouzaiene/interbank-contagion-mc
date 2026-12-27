@@ -42,7 +42,6 @@ dev = [
 [tool.scikit-build]
 minimum-version = "build-system.requires"
 wheel.packages = ["src/contagion"]
-wheel.cmake = false
 
 [tool.uv]
 # Rebuild the extension when its sources change.
