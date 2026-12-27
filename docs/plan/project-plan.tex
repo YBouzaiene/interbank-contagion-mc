@@ -1,0 +1,554 @@
+% Compile twice with pdflatex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=.92]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=2.3cm,footskip=1.1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta,fit,backgrounds}
+\usepackage{pgfgantt}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\definecolor{mainblue}{RGB}{0,145,234}
+\definecolor{darkblue}{RGB}{0,83,165}
+\definecolor{slate}{RGB}{96,125,139}
+\definecolor{textgray}{RGB}{110,110,110}
+\definecolor{netgray}{RGB}{207,216,220}
+\definecolor{alertred}{RGB}{176,0,42}
+\definecolor{softbg}{RGB}{236,239,241}
+\definecolor{okgreen}{RGB}{46,125,50}
+
+\hypersetup{colorlinks=true,linkcolor=darkblue,citecolor=darkblue,urlcolor=darkblue,
+  pdftitle={Interbank contagion Monte Carlo: project plan},pdfauthor={Yassine Bouzaiene}}
+
+\titleformat{\section}{\color{mainblue}\LARGE\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\color{darkblue}\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .6ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.6ex plus .4ex}{0.6ex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em,topsep=0.2em,leftmargin=1.4em}
+\setlist[itemize,1]{label={\color{slate}\scriptsize$\bullet$}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{textgray}Interbank contagion Monte Carlo: project plan}
+\fancyfoot[R]{\sffamily\bfseries\color{mainblue}\thepage}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\hd}[1]{\textbf{\color{darkblue}#1}}
+
+\newcommand{\netcorner}{%
+  \begin{scope}[netgray, line width=0.4pt]
+    \draw (0,0)--(0.9,0.5)--(1.8,0.2)--(2.6,0.9)--(3.5,0.6);
+    \draw (0.9,0.5)--(1.1,1.4)--(2.0,1.7)--(2.6,0.9);
+    \draw (1.1,1.4)--(0.4,2.0);
+    \draw[dotted] (2.0,1.7)--(3.0,2.2)--(3.5,0.6);
+    \draw (1.8,0.2)--(1.9,-0.7);
+  \end{scope}
+  \foreach \x/\y/\r in {0/0/2.2,0.9/0.5/3,1.8/0.2/1.8,2.6/0.9/3.2,3.5/0.6/2,%
+                        1.1/1.4/2.4,2.0/1.7/3,0.4/2.0/1.8,3.0/2.2/2.2,1.9/-0.7/1.8}{
+    \fill[netgray] (\x,\y) circle (\r pt);
+  }
+  \foreach \x/\y in {2.6/0.9, 1.1/1.4}{
+    \draw[netgray, line width=0.4pt] (\x,\y) circle (6pt);
+  }
+  \fill[mainblue] (0.9,0.5) circle (2pt);
+  \draw[mainblue, line width=0.8pt] (3.0,2.2) circle (5pt);
+}
+
+\tikzset{
+  box/.style={draw=slate, fill=softbg, rounded corners=3pt, align=center,
+              font=\small, inner sep=4pt, minimum height=0.9cm},
+  hl/.style={box, draw=mainblue, fill=mainblue!12, line width=0.8pt},
+  dk/.style={box, draw=darkblue, fill=darkblue, text=white},
+  arr/.style={-{Stealth[length=2.2mm]}, slate, line width=0.8pt}
+}
+
+% number, title, dates, goal, deliverables, tests, definition of done
+\newcommand{\milestone}[7]{%
+  \subsection{#1: #2 \normalfont\normalsize\color{alertred}(#3)}
+  \begin{description}[style=nextline,leftmargin=2.9cm,font=\color{darkblue}\bfseries,itemsep=0.1em]
+    \item[Goal] #4
+    \item[Deliverables] #5
+    \item[Tests] #6
+    \item[Done when] #7
+  \end{description}}
+\setlist[description]{style=sameline}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.north east)}, xshift=-4.4cm, yshift=-3.2cm]
+      \netcorner
+    \end{scope}
+    \begin{scope}[shift={(current page.south west)}, xshift=0.6cm, yshift=1.4cm, rotate=-8]
+      \netcorner
+    \end{scope}
+    \begin{scope}[shift={(current page.south east)}, xshift=-4.6cm, yshift=1.2cm]
+      \netcorner
+    \end{scope}
+    \node[anchor=west, text=mainblue, align=left, font=\fontsize{36}{46}\selectfont\bfseries]
+      at ([xshift=2.6cm,yshift=-10.5cm]current page.north west)
+      {Interbank contagion\\ Monte Carlo};
+    \node[anchor=north west, text=slate, text width=14cm, align=flush left]
+      at ([xshift=2.6cm,yshift=-12.8cm]current page.north west)
+      {\Large Correlated shocks, Eisenberg--Noe clearing and Monte Carlo estimation of systemic risk};
+    \node[anchor=west] at ([xshift=2.6cm,yshift=-18cm]current page.north west)
+      {\LARGE Yassine Bouzaiene};
+    \node[anchor=west, text=slate] at ([xshift=2.6cm,yshift=-19.2cm]current page.north west)
+      {\large Project plan \quad$\cdot$\quad January 2027};
+  \end{tikzpicture}
+\end{titlepage}
+\setcounter{page}{2}
+
+% ---------------------------------------------------------------- contents, summary
+{\hypersetup{linkcolor=black}\setcounter{tocdepth}{1}\tableofcontents}
+
+\section{Summary}
+
+\hd{The problem.} Banks owe each other money. A common shock lowers the value of
+many banks' assets at once; a bank that can no longer pay then takes away part
+of its creditors' assets, which can push them into default as well. This is
+\emph{contagion}. It cannot be seen by looking at one bank at a time.
+
+\hd{The method.} Correlated shocks to the banks' external assets are drawn from
+a factor model. For each scenario the Eisenberg--Noe clearing algorithm computes
+what every bank can actually pay. Monte Carlo over many scenarios estimates the
+distribution of system losses, and variance reduction methods make the tail of
+that distribution cheaper to estimate.
+
+\hd{The outcome.} A tested Python package (with an optional C++ clearing
+kernel) that reports expected loss, Value-at-Risk, Expected Shortfall, default
+counts, the part of the loss caused by contagion and the contribution of each
+bank, all with standard errors; measured variance reduction factors; and a
+report and slides that answer the research questions, including negative
+answers.
+
+\section{Research questions}
+
+\begin{enumerate}[itemsep=0.5em]
+  \item How much of the expected loss and of the Expected Shortfall comes from
+        contagion, and how much directly from the shock?
+  \item How does that share change with asset correlation and with tail
+        dependence (Gaussian against Student-$t$)?
+  \item Which banks contribute most to tail losses, and is it their size or
+        their position in the network?
+  \item How much do antithetic variates, importance sampling and Sobol points
+        reduce the variance of tail measures?
+  \item How much do the answers depend on the reconstructed network (maximum
+        entropy against sparse synthetic networks)?
+\end{enumerate}
+
+% ---------------------------------------------------------------- model
+\newpage
+\section{Model overview}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.45cm, every node/.style={}]
+  \node[box, text width=2.35cm] (net) {\textbf{Network}\\ \scriptsize $\bar e_i,\ L_{ij},\ b_i$};
+  \node[box, text width=2.35cm, right=of net] (sho) {\textbf{Shocks}\\ \scriptsize factor copula};
+  \node[hl, text width=2.35cm, right=of sho] (clr) {\textbf{Clearing}\\ \scriptsize payments $p$};
+  \node[box, text width=2.35cm, right=of clr] (los) {\textbf{Losses}\\ \scriptsize direct, contagion};
+  \node[dk, text width=2.35cm, right=of los] (rsk) {\textbf{Risk measures}\\ \scriptsize VaR, ES, shares};
+  \draw[arr] (net) -- (sho);
+  \draw[arr] (sho) -- (clr);
+  \draw[arr] (clr) -- (los);
+  \draw[arr] (los) -- (rsk);
+  \draw[arr, dashed] (rsk.south) -- ++(0,-0.55) -| node[pos=0.25, below, font=\scriptsize, text=textgray]
+     {repeated over $N$ scenarios, with variance reduction} (sho.south);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Network and shocks}
+
+There are $n$ banks. Bank $i$ has external assets $e_i \ge 0$, debts
+$L_{ij} \ge 0$ to bank $j$ (with $L_{ii}=0$) and external debts $b_i > 0$. Its
+total obligations and relative liabilities are
+\[
+  \bar p_i = \sum_j L_{ij} + b_i, \qquad \Pi_{ij} = L_{ij}/\bar p_i .
+\]
+Only the external assets take the shock:
+\[
+  e_i = \bar e_i \exp\!\left(\sigma_i Y_i - \sigma_i^2/2\right), \qquad Y_i \sim N(0,1),
+\]
+so that $e_i>0$ and $E[e_i]=\bar e_i$. In the first stage the dependence is a
+one-factor Gaussian copula, $Y_i = \sqrt{\rho_i}\,Z + \sqrt{1-\rho_i}\,\varepsilon_i$
+with independent standard normal $Z,\varepsilon_1,\dots,\varepsilon_n$. The
+second stage uses several factors and Student-$t$ dependence with the same
+standard normal marginals:
+\[
+  X_i = \beta_i^\top Z + \sqrt{1-\beta_i^\top\beta_i}\,\varepsilon_i, \qquad
+  Y_i = \Phi^{-1}\!\left(t_\nu\!\left(X_i/\sqrt{W/\nu}\right)\right), \qquad W \sim \chi^2_\nu .
+\]
+
+\subsection{Clearing}
+
+A clearing vector $p$ states what each bank pays. Limited liability and
+proportional sharing among creditors of equal rank give the fixed point of
+Eisenberg and Noe \cite{en}:
+\[
+  p = \min\!\left(\bar p,\; e + \Pi^\top p\right) \quad\text{(componentwise).}
+\]
+The map is monotone on $[0,\bar p]$, so fixed points exist. With $b_i>0$ every
+row of $\Pi$ sums to less than one, the map is a contraction in the $\ell_1$
+norm and the solution is unique.
+
+\hd{Fictitious default algorithm.}
+\begin{enumerate}
+  \item Start with $p=\bar p$ and an empty default set $D$.
+  \item Add to $D$ every bank with $e_i + (\Pi^\top p)_i < \bar p_i$.
+  \item If $D$ did not grow, stop. Otherwise let the banks in $S$, the
+        complement of $D$, pay in full and solve
+        $p_D = e_D + \Pi_{DD}^\top p_D + \Pi_{SD}^\top \bar p_S$.
+  \item Return to step 2.
+\end{enumerate}
+The set $D$ only grows, so at most $n$ linear systems are solved, and the order
+in which banks enter $D$ shows how defaults spread.
+
+\subsection{Losses and risk measures}
+
+A default is \emph{fundamental} if it happens even when all debtors pay in full,
+and due to contagion otherwise. The system loss is what external creditors do
+not receive, which counts no interbank debt twice:
+\[
+  \mathcal L = \sum_i \ell_i, \qquad \ell_i = \frac{b_i}{\bar p_i}\,(\bar p_i - p_i).
+\]
+The \emph{direct} loss is the same sum for the payments
+$\min(\bar p,\, e+\Pi^\top\bar p)$; the contagion loss is the difference and is
+never negative. For a level $\alpha$,
+\[
+  \mathrm{VaR}_\alpha = \inf\{x : P(\mathcal L\le x)\ge\alpha\}, \qquad
+  \mathrm{ES}_\alpha = \frac{1}{1-\alpha}\int_\alpha^1 \mathrm{VaR}_u\,du .
+\]
+Bank $i$ contributes $E[\ell_i]$ to the expected loss and
+$E[\ell_i \mid \mathcal L\ge \mathrm{VaR}_\alpha]$ to the tail.
+
+\subsection{Estimators and standard errors}
+
+With $N$ independent scenarios, means are estimated by sample means with
+standard error $s/\sqrt N$. VaR is the empirical quantile; its error depends on
+the unknown density at the quantile and is estimated from independent batches.
+With $\widehat q$ the estimated VaR,
+\[
+  \widehat{\mathrm{ES}}_\alpha = \widehat q + \frac{1}{N(1-\alpha)}\sum_{k=1}^{N}
+  (\mathcal L_k-\widehat q)^+, \qquad
+  \mathrm{se} \approx \frac{\mathrm{sd}\big((\mathcal L-\widehat q)^+\big)}{(1-\alpha)\sqrt N}.
+\]
+Under importance sampling and quasi-Monte Carlo these formulas are replaced by
+their weighted versions and by the spread over independent replications.
+
+\subsection{Variance reduction}
+
+Methods are compared by the \emph{variance reduction factor}, the variance of
+the crude estimator divided by that of the method at the same number of clearing
+computations, and also by run time.
+
+\begin{itemize}
+  \item \hd{Antithetic variates:} pair $(Z,\varepsilon)$ with
+        $(-Z,-\varepsilon)$. The loss is monotone in every shock variable, so
+        the two losses are negatively correlated.
+  \item \hd{Importance sampling:} draw $Z\sim N(\mu,1)$ with $\mu<0$ and weight
+        each scenario by $\exp(-\mu Z+\mu^2/2)$, which puts more scenarios into
+        bad states of the common factor, following the idea of Glasserman and
+        Li \cite{gl,glasserman}.
+  \item \hd{Randomised quasi-Monte Carlo:} Sobol points \cite{sobol} with
+        scrambling \cite{owen} in dimension $n+k$ ($k$ factors); the error is
+        estimated from independent scramblings.
+\end{itemize}
+
+\subsection{Validation against Vasicek}
+
+Set $L=0$ and take identical banks. A bank then defaults exactly when $Y_i<c$,
+with $c = \big(\ln(b/\bar e)+\sigma^2/2\big)/\sigma$ and default probability
+$p_d=\Phi(c)$. As $n$ grows, the fraction of defaults tends to the distribution
+of Vasicek \cite{vasicek}:
+\[
+  P(\text{fraction}\le x) = \Phi\!\left(\frac{\sqrt{1-\rho}\,\Phi^{-1}(x)-\Phi^{-1}(p_d)}{\sqrt\rho}\right).
+\]
+For finite $n$, the exact law is a binomial mixed over $Z$, which gives a second
+check without a limit argument. Hand-solved networks of two or three banks,
+chains and rings check the clearing itself.
+
+\subsection{Network data}
+
+Balance sheet totals come from the EBA EU-wide transparency exercise of 2025,
+used as a fixed snapshot because the exercise has been discontinued \cite{eba},
+or are generated synthetically. The data give interbank assets and liabilities
+per bank but not who owes whom. The maximum entropy matrix with zero diagonal is
+computed by iterative proportional fitting (RAS). Positions with banks outside
+the sample go to a ``rest of the world'' node that makes the two totals match.
+In the clearing step this node is not a bank that can default: debts to it are
+part of $b_i$ and claims on it part of the external assets. Maximum entropy
+gives a dense network, which can change how much contagion is measured
+\cite{upper}; results are therefore compared with sparse synthetic networks.
+
+% ---------------------------------------------------------------- architecture
+\newpage
+\section{Architecture}
+
+The code is one Python package, \code{contagion}, in a \code{src} layout. Python
+is the reference implementation; only the clearing loop, which runs once per
+scenario, is a candidate for C++.
+
+\begin{center}
+\begin{tikzpicture}[m/.style={box, text width=3.5cm, minimum height=1.15cm},
+                    lab/.style={font=\scriptsize, text=textgray}]
+  \node[m] (cal) at (0,0)     {\code{calibration}\\ \scriptsize EBA files, RAS};
+  \node[m] (net) at (5,0)     {\code{network}\\ \scriptsize balance sheets, $L$};
+  \node[m] (sho) at (10,0)    {\code{shocks}\\ \scriptsize copulas};
+  \node[m] (var) at (10,-2.2) {\code{variance\_reduction}\\ \scriptsize AV, IS, Sobol};
+  \node[m, hl, text width=3.5cm, minimum height=1.15cm] (mc) at (5,-2.2) {\code{montecarlo}\\ \scriptsize seeded simulation};
+  \node[m] (clr) at (0,-2.2)  {\code{clearing}\\ \scriptsize NumPy reference};
+  \node[m, dk, text width=3.5cm, minimum height=1.15cm] (cpp) at (0,-4.4) {\code{\_core}\\ \scriptsize C++ kernel, pybind11};
+  \node[m] (rsk) at (5,-4.4)  {\code{risk\_measures}\\ \scriptsize VaR, ES, shares};
+  \node[m] (plt) at (10,-4.4) {\code{plotting}\\ \scriptsize figures, tables};
+  \draw[arr] (cal) -- (net);
+  \draw[arr] (net) -- (mc);
+  \draw[arr] (sho) -- (mc);
+  \draw[arr] (var) -- (mc);
+  \draw[arr] (mc) -- node[lab, above] {calls} (clr);
+  \draw[arr, dashed] (clr) -- node[lab, right] {optional backend} (cpp);
+  \draw[arr] (mc) -- (rsk);
+  \draw[arr] (rsk) -- (plt);
+\end{tikzpicture}
+\end{center}
+
+\hd{Build.} \code{uv} manages the environment from a lock file;
+\code{scikit-build-core} drives CMake to build the \code{pybind11} extension
+when the package is installed.
+
+\subsection{Testing and continuous integration}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\color{darkblue}\bfseries}l X@{}}
+  \toprule
+  Layer & What it checks \\
+  \midrule
+  Examples & Hand-solved networks and known quantiles of standard distributions \\
+  Properties & \code{hypothesis}: limited liability, fixed point, monotonicity, at most $n$ rounds \\
+  Statistics & Seeded runs; estimates within stated error bounds of exact values \\
+  Cross-checks & Fictitious default against plain iteration; C++ against NumPy; each variance reduction method against crude Monte Carlo \\
+  Static & \code{ruff} lint and format, \code{mypy} in strict mode on \code{src} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+GitHub Actions builds the extension and runs lint, type check and tests with
+coverage on Ubuntu, for Python 3.11 and 3.14, on every push. Benchmarks are run
+by hand, since timings on shared runners are too noisy to gate a build. Each
+commit leaves the tests passing.
+
+% ---------------------------------------------------------------- milestones
+\newpage
+\section{Milestones}
+
+Each milestone is done only when its tests pass in continuous integration.
+
+\milestone{M0}{Repository template and plan}{done, 27 December 2026}
+  {A project that builds, tests and documents itself before any model code.}
+  {Package skeleton, C++ extension stub, CI, model notes, roadmap, this plan.}
+  {Every module imports; the extension reports the package version.}
+  {The package installs with \code{uv sync} and CI is green.}
+
+\milestone{M1}{Network and clearing in NumPy}{1--5 January}
+  {A correct and well-tested clearing solver.}
+  {\code{network.py}, \code{clearing.py}: validated networks, fictitious default algorithm, default rounds.}
+  {Hand-solved networks; agreement with plain fixed-point iteration; properties: $0\le p\le\bar p$, fixed point, payments do not fall when any external asset rises, at most $n$ rounds.}
+  {A network built from balance sheets is validated and cleared, and all tests pass.}
+
+\milestone{M2}{Crude Monte Carlo and Vasicek validation}{6--9 January}
+  {A reproducible simulation whose output can be trusted.}
+  {One-factor model in \code{shocks.py}, \code{montecarlo.py}, a synthetic network generator (dense and sparse).}
+  {Same seed, same result; sample correlation matches $\rho$; with $L=0$ the default fraction matches the exact and limit distributions.}
+  {A seeded run returns losses and default counts with standard errors.}
+
+\milestone{M3}{Risk measures and contagion decomposition}{10--13 January}
+  {Turn scenarios into the quantities of research questions 1 and 3.}
+  {\code{risk\_measures.py}: VaR, ES, direct and contagion split, contributions per bank.}
+  {Known quantiles and ES of normal samples; contributions add up to the total; contagion loss is non-negative and zero without interbank debt.}
+  {All measures are reported with standard errors.}
+
+\milestone{M4}{Variance reduction}{14--18 January}
+  {Cheaper tail estimates, with the gain measured.}
+  {\code{variance\_reduction.py}: antithetic variates, importance sampling, scrambled Sobol; a generated table of factors.}
+  {Each estimator agrees with crude Monte Carlo within its error; importance weights average to one.}
+  {The table of variance reduction factors at equal cost is produced by one command.}
+
+\milestone{M5}{C++ clearing kernel and benchmark}{19--22 January}
+  {A faster clearing loop with identical results.}
+  {Kernel in \code{cpp/} exposed with \code{pybind11}, selectable backend, benchmark script.}
+  {Same default sets and payments (within floating point tolerance) on random networks.}
+  {The benchmark records the speed of both versions; the C++ version is kept only if it is faster.}
+
+\milestone{M6}{Calibration on the EBA 2025 snapshot}{23--26 January}
+  {Run the model on balance sheets derived from real data.}
+  {\code{calibration.py}, \code{fetch\_data.py}, rest-of-the-world node, RAS; multi-factor and Student-$t$ shocks.}
+  {Row and column totals are matched and the diagonal is zero; item codes are checked against one published bank report; Student-$t$ marginals are standard normal.}
+  {Balance sheets are built from the EBA files and the interbank matrix is reconstructed.}
+
+\milestone{M7}{Report, figures and slides}{27--30 January}
+  {Answer the five research questions.}
+  {\code{plotting.py}, report, slides in \code{docs/slides/}.}
+  {The report pipeline runs on a small configuration in CI.}
+  {\code{make report} regenerates every figure and table from fixed seeds, and each question has an answer, including ``no effect''.}
+
+% ---------------------------------------------------------------- schedule
+\newpage
+\section{Schedule}
+
+The work runs from 1 to 30 January 2027; M0 was completed on 27 December 2026.
+Every Sunday is a checkpoint: compare progress with the plan, and decide whether
+a fallback from Section~\ref{sec:risks} is needed.
+
+\begin{center}
+\begin{ganttchart}[
+    time slot format=isodate,
+    x unit=0.375cm, y unit chart=0.68cm, y unit title=0.6cm,
+    hgrid={draw=netgray!70}, vgrid={*1{draw=netgray!45}},
+    title/.style={fill=softbg, draw=netgray},
+    title label font=\sffamily\scriptsize\color{darkblue},
+    canvas/.style={draw=netgray},
+    bar/.style={fill=mainblue, draw=darkblue},
+    bar height=0.55, bar top shift=0.22,
+    bar label font=\small,
+    milestone/.style={fill=alertred, draw=alertred, shape=diamond, inner sep=2.2pt},
+    milestone label font=\small\color{alertred},
+  ]{2027-01-01}{2027-01-31}
+  \gantttitlecalendar{month=name, day} \\
+  \ganttbar{M1 Network, clearing}{2027-01-01}{2027-01-05} \\
+  \ganttbar{M2 Monte Carlo, Vasicek}{2027-01-06}{2027-01-09} \\
+  \ganttbar{M3 Risk measures}{2027-01-10}{2027-01-13} \\
+  \ganttbar{M4 Variance reduction}{2027-01-14}{2027-01-18} \\
+  \ganttbar{M5 C++ kernel}{2027-01-19}{2027-01-22} \\
+  \ganttbar{M6 Calibration}{2027-01-23}{2027-01-26} \\
+  \ganttbar{M7 Report, slides}{2027-01-27}{2027-01-30} \\
+  \ganttmilestone{Sunday checkpoint}{2027-01-03}
+  \ganttmilestone{}{2027-01-10}
+  \ganttmilestone{}{2027-01-17}
+  \ganttmilestone{}{2027-01-24}
+  \ganttmilestone{}{2027-01-31}
+\end{ganttchart}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\color{darkblue}\bfseries}l l r X@{}}
+  \toprule
+  \hd{Step} & \hd{Dates} & \hd{Days} & \hd{Main deliverable} \\
+  \midrule
+  M0 & 27 Dec (done) & -- & Template and plan \\
+  M1 & 1--5 Jan & 5 & Network and clearing \\
+  M2 & 6--9 Jan & 4 & Crude Monte Carlo, Vasicek validation \\
+  M3 & 10--13 Jan & 4 & Risk measures, contagion decomposition \\
+  M4 & 14--18 Jan & 5 & Variance reduction factors \\
+  M5 & 19--22 Jan & 4 & C++ kernel and benchmark \\
+  M6 & 23--26 Jan & 4 & EBA calibration, rest-of-the-world node, RAS \\
+  M7 & 27--30 Jan & 4 & Report, figures, slides \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\hd{Checkpoints.} Sunday 3 January (M1 under way), 10 January (M2 done, M3
+started), 17 January (M4 under way), 24 January (M5 done, M6 under way) and
+31 January (closing review).
+
+\hd{Optional extensions}, after 30 January and only if time allows: parallel
+runs with OpenMP or MPI, and bankruptcy costs after Rogers and Veraart
+\cite{rv}.
+
+% ---------------------------------------------------------------- risks
+\newpage
+\section{Risks and fallbacks}
+\label{sec:risks}
+
+The 30 days are fully assigned, with no spare days. The fallbacks below protect
+M7; a slipping optional item is cut rather than allowed to move the end date.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} X@{}}
+  \toprule
+  \hd{Risk} & \hd{Fallback} \\
+  \midrule
+  EBA items are insufficient or take too long to map & M6 uses synthetic networks only; question 5 compares dense with sparse synthetic networks. \\
+  C++ kernel slips or is not faster & The NumPy version stays the reference and is used for all results; the benchmark is reported as it is. \\
+  Importance sampling gives little gain or unstable weights & Report the measured factor; tune $\mu$ on a pilot run; keep antithetic and Sobol results. \\
+  Maximum entropy network shows almost no contagion & A valid result: report it, and vary leverage, correlation and sparsity. \\
+  Simulation is too slow for the tail & Fewer banks or a lower level $\alpha$, stated with the results. \\
+  Falling behind at a checkpoint & Keep M1--M4 and M7; reduce M5 and M6 to their fallbacks. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------- results
+\section{Expected results and validation}
+
+No results exist yet. The project is expected to produce the following; each has
+a way to show that it is right.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.2cm} X c@{}}
+  \toprule
+  \hd{Result} & \hd{Validation} & \hd{Question} \\
+  \midrule
+  Clearing solver & Hand-solved cases, properties, plain iteration & -- \\
+  Loss distribution, VaR and ES & Vasicek limit and finite-$n$ law without contagion; seeded reruns & 1 \\
+  Share of loss due to contagion & Zero without interbank debt; never negative & 1, 2 \\
+  Contributions per bank & They add up to the system totals & 3 \\
+  Variance reduction factors & Agreement with crude Monte Carlo; independent replications & 4 \\
+  Sensitivity to the network & Same balance sheet totals, dense against sparse & 5 \\
+  Calibrated network & Margins matched, zero diagonal, codes checked against a bank report & 5 \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------- references
+\newpage
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{References}
+\bibitem{en} L. Eisenberg and T. H. Noe. Systemic risk in financial systems.
+  \emph{Management Science} 47(2), 236--249, 2001.
+  \href{https://doi.org/10.1287/mnsc.47.2.236.9835}{doi:10.1287/mnsc.47.2.236.9835}
+\bibitem{vasicek} O. Vasicek. The distribution of loan portfolio value.
+  \emph{Risk} 15(12), 160--162, 2002.
+  \href{https://www.risk.net/node/1500333}{risk.net/node/1500333}
+\bibitem{gl} P. Glasserman and J. Li. Importance sampling for portfolio credit
+  risk. \emph{Management Science} 51(11), 1643--1656, 2005.
+  \href{https://doi.org/10.1287/mnsc.1050.0415}{doi:10.1287/mnsc.1050.0415}
+\bibitem{glasserman} P. Glasserman. \emph{Monte Carlo Methods in Financial
+  Engineering}. Springer, 2003.
+  \href{https://doi.org/10.1007/978-0-387-21617-1}{doi:10.1007/978-0-387-21617-1}
+\bibitem{sobol} I. M. Sobol'. On the distribution of points in a cube and the
+  approximate evaluation of integrals. \emph{USSR Computational Mathematics and
+  Mathematical Physics} 7(4), 86--112, 1967.
+  \href{https://doi.org/10.1016/0041-5553(67)90144-9}{doi:10.1016/0041-5553(67)90144-9}
+\bibitem{owen} A. B. Owen. Scrambled net variance for integrals of smooth
+  functions. \emph{The Annals of Statistics} 25(4), 1541--1562, 1997.
+  \href{https://doi.org/10.1214/aos/1031594731}{doi:10.1214/aos/1031594731}
+\bibitem{upper} C. Upper. Simulation methods to assess the danger of contagion
+  in interbank markets. \emph{Journal of Financial Stability} 7(3), 111--125,
+  2011. \href{https://doi.org/10.1016/j.jfs.2010.12.001}{doi:10.1016/j.jfs.2010.12.001}
+\bibitem{rv} L. C. G. Rogers and L. A. M. Veraart. Failure and rescue in an
+  interbank network. \emph{Management Science} 59(4), 882--898, 2013.
+  \href{https://doi.org/10.1287/mnsc.1120.1569}{doi:10.1287/mnsc.1120.1569}
+\bibitem{eba} European Banking Authority. EU-wide transparency exercise.
+  \url{https://www.eba.europa.eu/risk-and-data-analysis/risk-analysis/eu-wide-transparency-exercise}
+\end{thebibliography}
+
+\end{document}

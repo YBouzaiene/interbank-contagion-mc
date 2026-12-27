@@ -133,7 +133,9 @@ It gives each bank's interbank assets $A_i$ and liabilities $B_i$, but not the
 matrix. The **maximum entropy** matrix spreads them as evenly as possible with a
 zero diagonal and is computed by iterative proportional fitting (RAS). Claims on
 and debts to banks outside the sample go to one extra "rest of the world" node,
-which also makes the two totals match.
+which also makes the two totals match. In the clearing step that node cannot
+default: debts to it are part of $b_i$ and claims on it part of the external
+assets.
 
 Maximum entropy gives a dense network. Real interbank networks are sparse, and
 this choice can change how much contagion is measured (see Upper, 2011), so

@@ -23,6 +23,12 @@ data/processed/
 results/*
 !results/README.md
 
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+
 # Editors
 .ipynb_checkpoints/
 .idea/

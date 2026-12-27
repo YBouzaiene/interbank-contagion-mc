@@ -1,18 +1,18 @@
 # Roadmap
 
-Planned for one person in four to six weeks. Each milestone is done only when
-its tests pass in CI.
+Planned for one person from 1 to 30 January 2027, with a checkpoint every
+Sunday. Each milestone is done only when its tests pass in CI.
 
-| Milestone | Week | Status |
+| Milestone | Dates | Status |
 |---|---|---|
-| M0 Repository template and plan | 0 | done |
-| M1 Network and clearing in NumPy | 1 | planned |
-| M2 Crude Monte Carlo and Vasicek validation | 2 | planned |
-| M3 Risk measures and contagion decomposition | 2-3 | planned |
-| M4 Variance reduction | 3 | planned |
-| M5 C++ clearing kernel | 4 | planned |
-| M6 Calibration on the EBA snapshot | 5 | planned |
-| M7 Report, figures, slides | 6 | planned |
+| M0 Repository template and plan | 27 December 2026 | done |
+| M1 Network and clearing in NumPy | 1-5 January 2027 | planned |
+| M2 Crude Monte Carlo and Vasicek validation | 6-9 January 2027 | planned |
+| M3 Risk measures and contagion decomposition | 10-13 January 2027 | planned |
+| M4 Variance reduction | 14-18 January 2027 | planned |
+| M5 C++ clearing kernel and benchmark | 19-22 January 2027 | planned |
+| M6 Calibration on the EBA 2025 snapshot | 23-26 January 2027 | planned |
+| M7 Report, figures, slides | 27-30 January 2027 | planned |
 
 ## M0 Template
 
@@ -32,7 +32,8 @@ when any external asset rises, at most $n$ rounds.
 
 ## M2 Crude Monte Carlo
 
-`shocks.py` (one factor), `montecarlo.py`.
+`shocks.py` (one factor), `montecarlo.py`, a synthetic network generator (dense
+and sparse).
 **Done when:** a seeded simulation returns losses and default counts with
 standard errors.
 **Tests:** same seed, same result; sample correlation matches $\rho$; with
@@ -67,7 +68,7 @@ The C++ version is kept only if the benchmark shows that it is faster.
 
 `calibration.py`, `scripts/fetch_data.py`, multi-factor and Student-t shocks.
 **Done when:** balance sheets are built from the EBA files and the interbank
-matrix is reconstructed with RAS.
+matrix is reconstructed with RAS, with one "rest of the world" node.
 **Tests:** row and column totals are matched, diagonal is zero; the item codes
 used are checked against one published bank report.
 **Risk:** mapping the EBA items may take longer than planned. The fallback is
@@ -83,5 +84,5 @@ answers.
 
 ## Optional
 
-Only after M7: parallel runs (MPI or OpenMP); bankruptcy costs after Rogers and
+After 30 January 2027, only if time allows: parallel runs (MPI or OpenMP); bankruptcy costs after Rogers and
 Veraart (2013).
