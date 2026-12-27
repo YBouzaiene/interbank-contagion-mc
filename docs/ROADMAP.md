@@ -1,7 +1,8 @@
 # Roadmap
 
 Planned for one person from 1 to 30 January 2027, with a checkpoint every
-Sunday. Each milestone is done only when its tests pass in CI.
+Sunday. Each milestone is done only when its tests pass in CI. The
+[project plan (PDF)](plan/project-plan.pdf) adds the schedule chart and the risks.
 
 | Milestone | Dates | Status |
 |---|---|---|

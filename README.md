@@ -6,7 +6,7 @@ A Monte Carlo study of how losses and defaults spread through a network of banks
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-**[Model](docs/MODEL.md)** · **[Roadmap](docs/ROADMAP.md)** · **[Decisions](docs/DECISIONS.md)**
+**[Project plan (PDF)](docs/plan/project-plan.pdf)** · **[Model](docs/MODEL.md)** · **[Roadmap](docs/ROADMAP.md)** · **[Decisions](docs/DECISIONS.md)**
 
 > **Work in progress.** The repository holds the plan and a working project template. The model is not implemented yet and there are no results.
 
@@ -83,7 +83,7 @@ benchmarks/        speed comparisons (M5)
 notebooks/         exploration
 data/              data sources; raw and processed files are not committed
 scripts/           fetch_data.py, so far only lists what it will download
-docs/              model, roadmap, decisions, slides
+docs/              plan, model, roadmap, decisions, slides
 results/           generated output, not committed
 ```
 
