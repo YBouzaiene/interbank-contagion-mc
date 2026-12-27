@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "interbank-contagion-mc: Monte Carlo analysis of systemic risk in an interbank network"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: Bouzaiene
+    given-names: Yassine
+repository-code: "https://github.com/YBouzaiene/interbank-contagion-mc"
+license: MIT
+version: 0.1.0
